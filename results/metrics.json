@@ -1,0 +1,248 @@
+{
+  "dataset": {
+    "rows_raw": 48204,
+    "rows_clean": 40575,
+    "n_train": 31842,
+    "n_test": 8733,
+    "features": [
+      "temp_c",
+      "rain_1h",
+      "snow_1h",
+      "clouds_all",
+      "hour_sin",
+      "hour_cos",
+      "month_sin",
+      "month_cos",
+      "is_holiday",
+      "hour",
+      "dayofweek",
+      "day_type",
+      "weather_main",
+      "weather_description"
+    ]
+  },
+  "cv_table": [
+    {
+      "Модель": "Dummy (среднее)",
+      "Train MAE": 1760.052,
+      "CV MAE": 1737.139,
+      "CV MAE std": 38.549,
+      "CV RMSE": 1980.33,
+      "CV R2": -0.004,
+      "Время CV, с": 1.054,
+      "Переобучение (CV/Train)": 0.987
+    },
+    {
+      "Модель": "Linear Regression (baseline)",
+      "Train MAE": 584.505,
+      "CV MAE": 591.442,
+      "CV MAE std": 18.137,
+      "CV RMSE": 795.914,
+      "CV R2": 0.837,
+      "Время CV, с": 0.715,
+      "Переобучение (CV/Train)": 1.012
+    },
+    {
+      "Модель": "kNN (k=10)",
+      "Train MAE": 303.094,
+      "CV MAE": 369.543,
+      "CV MAE std": 62.189,
+      "CV RMSE": 550.035,
+      "CV R2": 0.92,
+      "Время CV, с": 2.062,
+      "Переобучение (CV/Train)": 1.219
+    },
+    {
+      "Модель": "SVR (RBF)",
+      "Train MAE": 176.078,
+      "CV MAE": 308.022,
+      "CV MAE std": 68.435,
+      "CV RMSE": 485.693,
+      "CV R2": 0.937,
+      "Время CV, с": 60.48,
+      "Переобучение (CV/Train)": 1.749
+    },
+    {
+      "Модель": "Decision Tree",
+      "Train MAE": 224.611,
+      "CV MAE": 290.286,
+      "CV MAE std": 49.117,
+      "CV RMSE": 465.695,
+      "CV R2": 0.942,
+      "Время CV, с": 0.257,
+      "Переобучение (CV/Train)": 1.292
+    },
+    {
+      "Модель": "Random Forest",
+      "Train MAE": 152.157,
+      "CV MAE": 274.549,
+      "CV MAE std": 47.712,
+      "CV RMSE": 444.929,
+      "CV R2": 0.947,
+      "Время CV, с": 9.563,
+      "Переобучение (CV/Train)": 1.804
+    },
+    {
+      "Модель": "Gradient Boosting (HGB)",
+      "Train MAE": 208.411,
+      "CV MAE": 275.436,
+      "CV MAE std": 47.341,
+      "CV RMSE": 435.413,
+      "CV R2": 0.95,
+      "Время CV, с": 1.69,
+      "Переобучение (CV/Train)": 1.322
+    }
+  ],
+  "final_table": [
+    {
+      "Модель": "Dummy (среднее)",
+      "Train MAE": 1742.707,
+      "CV MAE (mean ± std)": "1737 ± 39",
+      "Test MAE": 1733.343,
+      "Test RMSE": 1977.841,
+      "Test R²": -0.0,
+      "Test MAE, % от среднего": 52.157,
+      "Время обучения, с": 0.063
+    },
+    {
+      "Модель": "Linear Regression (baseline)",
+      "Train MAE": 582.055,
+      "CV MAE (mean ± std)": "591 ± 18",
+      "Test MAE": 575.335,
+      "Test RMSE": 775.395,
+      "Test R²": 0.846,
+      "Test MAE, % от среднего": 17.312,
+      "Время обучения, с": 0.083
+    },
+    {
+      "Модель": "kNN (tuned)",
+      "Train MAE": 0.63,
+      "CV MAE (mean ± std)": "356 ± 50",
+      "Test MAE": 292.205,
+      "Test RMSE": 478.165,
+      "Test R²": 0.942,
+      "Test MAE, % от среднего": 8.792,
+      "Время обучения, с": 0.062
+    },
+    {
+      "Модель": "SVR (RBF)",
+      "Train MAE": 195.799,
+      "CV MAE (mean ± std)": "308 ± 68",
+      "Test MAE": 241.745,
+      "Test RMSE": 418.408,
+      "Test R²": 0.955,
+      "Test MAE, % от среднего": 7.274,
+      "Время обучения, с": 43.196
+    },
+    {
+      "Модель": "Decision Tree",
+      "Train MAE": 231.85,
+      "CV MAE (mean ± std)": "290 ± 49",
+      "Test MAE": 255.568,
+      "Test RMSE": 435.969,
+      "Test R²": 0.951,
+      "Test MAE, % от среднего": 7.69,
+      "Время обучения, с": 0.147
+    },
+    {
+      "Модель": "Random Forest",
+      "Train MAE": 157.618,
+      "CV MAE (mean ± std)": "275 ± 48",
+      "Test MAE": 241.399,
+      "Test RMSE": 408.871,
+      "Test R²": 0.957,
+      "Test MAE, % от среднего": 7.264,
+      "Время обучения, с": 4.439
+    },
+    {
+      "Модель": "Gradient Boosting (HGB)",
+      "Train MAE": 229.179,
+      "CV MAE (mean ± std)": "275 ± 47",
+      "Test MAE": 234.837,
+      "Test RMSE": 386.082,
+      "Test R²": 0.962,
+      "Test MAE, % от среднего": 7.066,
+      "Время обучения, с": 0.924
+    },
+    {
+      "Модель": "Gradient Boosting (tuned)",
+      "Train MAE": 225.131,
+      "CV MAE (mean ± std)": "273 ± 46",
+      "Test MAE": 235.015,
+      "Test RMSE": 391.574,
+      "Test R²": 0.961,
+      "Test MAE, % от среднего": 7.072,
+      "Время обучения, с": 3.322
+    }
+  ],
+  "hgb_best_params": {
+    "min_samples_leaf": 20,
+    "max_leaf_nodes": 63,
+    "max_iter": 200,
+    "learning_rate": 0.03,
+    "l2_regularization": 0.1
+  },
+  "hgb_cv_before": 275.43648164929726,
+  "hgb_cv_after": 273.0885309005042,
+  "knn_best_params": {
+    "model__n_neighbors": 5,
+    "model__weights": "distance"
+  },
+  "knn_cv_after": 356.4680083681916,
+  "best_lasso": {
+    "alpha": 0.3,
+    "cv_mae": 311.44055857964133,
+    "nonzero": 83,
+    "total": 146
+  },
+  "best_ridge": {
+    "alpha": 1.0,
+    "cv_mae": 312.52755753187813
+  },
+  "permutation_importance": {
+    "hour_cos": 1631.7,
+    "hour_sin": 531.2,
+    "day_type": 396.5,
+    "dayofweek": 90.6,
+    "hour": 56.2,
+    "month_cos": 11.6,
+    "temp_c": 6.9,
+    "is_holiday": 3.9,
+    "month_sin": 3.8,
+    "weather_main": 2.1,
+    "weather_description": 1.4,
+    "clouds_all": 0.1,
+    "rain_1h": 0.0,
+    "snow_1h": 0.0
+  },
+  "feature_selection": [
+    {
+      "Признаков": 2,
+      "CV MAE": 635.9
+    },
+    {
+      "Признаков": 3,
+      "CV MAE": 323.6
+    },
+    {
+      "Признаков": 4,
+      "CV MAE": 286.4
+    },
+    {
+      "Признаков": 6,
+      "CV MAE": 266.5
+    },
+    {
+      "Признаков": 8,
+      "CV MAE": 269.6
+    },
+    {
+      "Признаков": 10,
+      "CV MAE": 271.0
+    },
+    {
+      "Признаков": 14,
+      "CV MAE": 275.4
+    }
+  ]
+}
