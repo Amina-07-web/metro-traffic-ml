@@ -10,11 +10,24 @@
 
 End-to-end machine learning pipeline for forecasting hourly westbound vehicle volume (`0–7,280` cars/h) on **Interstate 94** between Minneapolis and St. Paul, Minnesota (MnDOT sensor station **ATR 301**) using calendar and weather features.
 
-Built around a strict chronological validation setup (`2012–2017` train → full `2017–2018` test year), `HistGradientBoostingRegressor` cuts test error by **59%** vs. the linear baseline — reaching **Test MAE = 235 cars/h** (`7.1%` of mean volume) and **R² = 0.961** — backed by a real-world error analysis cross-checked against NWS Twin Cities storm archives.
+The repository preserves **both stages of the project side by side** — the clean core cycle (**v1.0**) and the hypothesis-driven follow-up upgrade (**v2.0**) — so every improvement is directly auditable and reproducible.
 
 ---
 
-## Key Results
+## Project Versions: v1.0 vs v2.0
+
+| Version | Notebook & Presentation | What's Inside / Key Differences | Test MAE | Test RMSE | Test R² |
+|---|---|---|---:|---:|---:|
+| **v1.0 · Core Pipeline** | [`project.ipynb`](project.ipynb)<br>[`presentation.pdf`](presentation.pdf) *(36 slides, extended)* | Pure **UCI ID 492** dataset (`40,575` clean hours), full EDA, leakage-free `Pipeline`, comparison of 6 classical ML families, Ridge/Lasso, tuning, and NWS Error Analysis | **235.7**<br>*(−59% vs. linear)* | 392.5 | 0.961 |
+| **v2.0 · Upgrade** | [`experiments_mit_upgrade.ipynb`](experiments_mit_upgrade.ipynb)<br>[`presentation_15slides.pdf`](presentation_15slides.pdf) *(15 slides, 10 min)* | Built on top of v1.0 without altering it: **`TimeSeriesSplit(gap=168)`**, **`loss="absolute_error"`**, split **major/minor holidays + bridges**, external **Open-Meteo ERA5 (MSP)** snowfall/wind data, **2,000-resample Block Bootstrap**, and **`quantile=0.65`** (`16:00` bias `−146 → −27`) | **201.7**<br>*(−65% vs. linear, `p < 0.001`)* | **328.8** | **0.972** |
+
+* **Why two presentations?**
+  * [`presentation_15slides.pdf`](presentation_15slides.pdf) (**v2.0 · 15 slides** · [Canva](https://www.canva.com/d/7EGIxE4UZRPmLcZ)) — crisp 10-minute defense deck (~40 s/slide) keeping the city photos, ATR 301 sensor cutaway, and adding the **v2.0** experimental results.
+  * [`presentation.pdf`](presentation.pdf) (**v1.0 · 36 slides** · [Canva](https://www.canva.com/d/do9SJ9I9WAFJJeL)) — extended documentary deep-dive covering raw CSV evidence boards and step-by-step v1.0 diagnostics.
+
+---
+
+## v1.0 Results: 6 Classical ML Families
 
 | Model | Train MAE | CV MAE (mean ± std) | Test MAE | Test RMSE | Test R² | Fit Time |
 |---|---:|---:|---:|---:|---:|---:|
@@ -72,9 +85,9 @@ The model captures weekday twin peaks (`7:00` and `16:00`), transitions smoothly
 
 ---
 
-## Second Iteration: Hypothesis-Driven Upgrade ([`experiments_mit_upgrade.ipynb`](experiments_mit_upgrade.ipynb))
+## v2.0 Upgrade: Closing the Hypothesis Loop ([`experiments_mit_upgrade.ipynb`](experiments_mit_upgrade.ipynb))
 
-To close the *diagnosis → hypothesis → experiment* loop without altering the baseline notebook, a dedicated follow-up notebook tests every finding from Error Analysis under a stricter **`TimeSeriesSplit(n_splits=5, gap=168)`** (7-day buffer between folds) and **daily Block Bootstrap (2,000 resamples)**:
+To close the *diagnosis → hypothesis → experiment* loop without modifying `v1.0` (`project.ipynb`), **v2.0** tests every finding from Error Analysis under a stricter **`TimeSeriesSplit(n_splits=5, gap=168)`** (7-day buffer between folds) and **daily Block Bootstrap (2,000 resamples)**:
 
 | Configuration | CV MAE (`gap=168`) | Test MAE | Test RMSE | Test R² | 16:00 Bias | ΔTest MAE vs. v1 (95% CI, p-value) |
 |---|---:|---:|---:|---:|---:|---:|
