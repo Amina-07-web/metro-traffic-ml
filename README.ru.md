@@ -72,11 +72,34 @@ End-to-end ML-пайплайн для прогнозирования почас�
 
 ---
 
+## Вторая итерация: проверка гипотез в коде ([`experiments_mit_upgrade.ipynb`](experiments_mit_upgrade.ipynb))
+
+Отдельный ноутбук закрывает цикл *«диагноз → гипотеза → эксперимент»* (не изменяя базовый `project.ipynb`) со строгой валидацией **`TimeSeriesSplit(n_splits=5, gap=168)`** (буфер 7 дней между фолдами) и **дневным Block Bootstrap (2 000 ресемплов)**:
+
+| Конфигурация | CV MAE (`gap=168`) | Test MAE | Test RMSE | Test R² | Смещение 16:00 | ΔTest MAE к v1 (95% CI, p-value) |
+|---|---:|---:|---:|---:|---:|---:|
+| `v1`: HGB baseline (`squared_error`) | 273,7 | 235,7 | 392,5 | 0,961 | −146 | — *(vs RF: −3,8, p = 0,062)* |
+| `+A`: `loss="absolute_error"` | 263,4 | 228,8 | 405,5 | 0,958 | −109 | −6,8 `[−11,4; −2,0]`, `p = 0,006` |
+| `+B`: Праздники (`major`/`minor`) + мосты | 262,0 | 222,1 | 364,4 | 0,966 | −140 | −13,6 `[−22,8; −6,5]`, `p < 0,001` |
+| `+C`: Внешняя погода **Open-Meteo ERA5 (MSP)** | 261,7 | 218,4 | 347,9 | 0,969 | −154 | −17,3 `[−25,5; −9,5]`, `p < 0,001` |
+| **`v2`: Полный апгрейд (`A + B + C`)** | **244,6** | **201,7** | **328,8** | **0,972** | **−136** | **−33,9 `[−43,2; −25,4]`, `p < 0,001`** |
+| `v2-Q65`: Квантиль (`q=0,65`) + `B + C` | 258,7 | 215,1 | 346,2 | 0,969 | **−27** | Срезает смещение в `16:00` в 5,4×, крупные занижения −40 % |
+
+<p align="center">
+  <img src="figures/mit_01_ablation_bootstrap.png" alt="Ablation Study и 95% доверительные интервалы по Block Bootstrap" width="95%">
+</p>
+
+На всех 8 сложнейших днях тестового года `v2` сократила дневной MAE на **26–70 %**: День ветеранов **−70 %**, Чёрная пятница **−51 %**, мост 5 июля **−46 %**, Новый год **−44 %**, буран 14 апреля **−35 %**, буря 22 января **−32 %**, шторм 5 марта **−26 %**.
+
+---
+
 ## Материалы проекта
 
 * **Основной ноутбук:** [`project.ipynb`](project.ipynb) · [Открыть в Google Colab](https://colab.research.google.com/github/Amina-07-web/metro-traffic-ml/blob/main/project.ipynb)
+* **Вторая итерация (Gap CV, Open-Meteo, Bootstrap, Quantile):** [`experiments_mit_upgrade.ipynb`](experiments_mit_upgrade.ipynb) · [Открыть в Google Colab](https://colab.research.google.com/github/Amina-07-web/metro-traffic-ml/blob/main/experiments_mit_upgrade.ipynb)
 * **Подробный отчёт:** [`REPORT.md`](REPORT.md)
-* **Презентация (36 слайдов):** [`presentation.pdf`](presentation.pdf) · [Открыть в Canva](https://www.canva.com/d/do9SJ9I9WAFJJeL)
+* **Лаконичная презентация (15 слайдов, 10 мин):** [`presentation_15slides.pdf`](presentation_15slides.pdf) · [Открыть в Canva](https://www.canva.com/d/7EGIxE4UZRPmLcZ)
+* **Расширенная презентация (36 слайдов):** [`presentation.pdf`](presentation.pdf) · [Открыть в Canva](https://www.canva.com/d/do9SJ9I9WAFJJeL)
 * **Компактная версия для Colab:** [`presentation_colab.ipynb`](presentation_colab.ipynb) · [Открыть в Google Colab](https://colab.research.google.com/github/Amina-07-web/metro-traffic-ml/blob/main/presentation_colab.ipynb)
 
 ---
@@ -85,19 +108,23 @@ End-to-end ML-пайплайн для прогнозирования почас�
 
 ```text
 metro-traffic-ml/
-├── README.md                  # обзор проекта (English)
-├── README.ru.md               # обзор проекта (Русский)
-├── REPORT.md                  # подробный отчёт по проекту
-├── project.ipynb              # основной воспроизводимый ноутбук
-├── presentation.pdf           # презентация (36 слайдов, экспорт из Canva)
-├── presentation_colab.ipynb   # компактная презентация для Google Colab
+├── README.md                      # обзор проекта (English)
+├── README.ru.md                   # обзор проекта (Русский)
+├── REPORT.md                      # подробный отчёт по проекту
+├── project.ipynb                  # основной воспроизводимый ноутбук
+├── experiments_mit_upgrade.ipynb  # вторая итерация: Ablation, Open-Meteo ERA5, Bootstrap, Quantile
+├── presentation_15slides.pdf      # лаконичная презентация (15 слайдов, 10 мин, Canva)
+├── presentation.pdf               # расширенная презентация (36 слайдов, Canva)
+├── presentation_colab.ipynb       # компактная презентация для Google Colab
 ├── data/
-│   └── Metro_Interstate_Traffic_Volume.csv.gz
-├── figures/                   # 15 графиков из ноутбука
+│   ├── Metro_Interstate_Traffic_Volume.csv.gz   # UCI ID 492 (CC BY 4.0)
+│   └── msp_weather_openmeteo.csv.gz             # архив Open-Meteo ERA5 MSP (CC BY 4.0)
+├── figures/                       # 17 графиков из ноутбуков
 ├── results/
-│   └── metrics.json           # сохранённые метрики экспериментов
-├── requirements.txt           # зависимости Python
-└── LICENSE                    # лицензия MIT на код
+│   ├── metrics.json               # метрики базового цикла
+│   └── mit_experiments.json       # результаты второй итерации и бутстрепа
+├── requirements.txt               # зависимости Python
+└── LICENSE                        # лицензия MIT на код
 ```
 
 ## Быстрый запуск

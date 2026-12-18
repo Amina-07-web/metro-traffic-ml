@@ -72,11 +72,34 @@ The model captures weekday twin peaks (`7:00` and `16:00`), transitions smoothly
 
 ---
 
+## Second Iteration: Hypothesis-Driven Upgrade ([`experiments_mit_upgrade.ipynb`](experiments_mit_upgrade.ipynb))
+
+To close the *diagnosis → hypothesis → experiment* loop without altering the baseline notebook, a dedicated follow-up notebook tests every finding from Error Analysis under a stricter **`TimeSeriesSplit(n_splits=5, gap=168)`** (7-day buffer between folds) and **daily Block Bootstrap (2,000 resamples)**:
+
+| Configuration | CV MAE (`gap=168`) | Test MAE | Test RMSE | Test R² | 16:00 Bias | ΔTest MAE vs. v1 (95% CI, p-value) |
+|---|---:|---:|---:|---:|---:|---:|
+| `v1`: HGB baseline (`squared_error`) | 273.7 | 235.7 | 392.5 | 0.961 | −146 | — *(vs. RF: −3.8, p = 0.062)* |
+| `+A`: `loss="absolute_error"` | 263.4 | 228.8 | 405.5 | 0.958 | −109 | −6.8 `[−11.4, −2.0]`, `p = 0.006` |
+| `+B`: Split holidays (`major`/`minor`) + bridges | 262.0 | 222.1 | 364.4 | 0.966 | −140 | −13.6 `[−22.8, −6.5]`, `p < 0.001` |
+| `+C`: External weather **Open-Meteo ERA5 (MSP)** | 261.7 | 218.4 | 347.9 | 0.969 | −154 | −17.3 `[−25.5, −9.5]`, `p < 0.001` |
+| **`v2`: Full Upgrade (`A + B + C`)** | **244.6** | **201.7** | **328.8** | **0.972** | **−136** | **−33.9 `[−43.2, −25.4]`, `p < 0.001`** |
+| `v2-Q65`: Quantile (`q=0.65`) + `B + C` | 258.7 | 215.1 | 346.2 | 0.969 | **−27** | Cuts `16:00` bias 5.4× & large underpredictions −40% |
+
+<p align="center">
+  <img src="figures/mit_01_ablation_bootstrap.png" alt="Ablation study and 2,000-resample daily Block Bootstrap 95% CIs" width="95%">
+</p>
+
+Across all 8 hardest days of the test year, `v2` cuts daily MAE by **26–70%**: Veterans Day **−70%**, Black Friday **−51%**, July 5 bridge **−46%**, New Year's Day **−44%**, April 14 blizzard **−35%**, Jan 22 storm **−32%**, and March 5 storm **−26%**.
+
+---
+
 ## Project Artifacts & Links
 
-* **Full Analysis Notebook:** [`project.ipynb`](project.ipynb) · [Open in Google Colab](https://colab.research.google.com/github/Amina-07-web/metro-traffic-ml/blob/main/project.ipynb)
+* **Core Analysis Notebook:** [`project.ipynb`](project.ipynb) · [Open in Google Colab](https://colab.research.google.com/github/Amina-07-web/metro-traffic-ml/blob/main/project.ipynb)
+* **Follow-up Experiments (Gap CV, Open-Meteo, Bootstrap, Quantile):** [`experiments_mit_upgrade.ipynb`](experiments_mit_upgrade.ipynb) · [Open in Google Colab](https://colab.research.google.com/github/Amina-07-web/metro-traffic-ml/blob/main/experiments_mit_upgrade.ipynb)
 * **Technical Report (RU):** [`REPORT.md`](REPORT.md)
-* **Presentation Deck (36 slides, RU):** [`presentation.pdf`](presentation.pdf) · [View in Canva](https://www.canva.com/d/do9SJ9I9WAFJJeL)
+* **Concise Presentation (15 slides, 10 min, RU):** [`presentation_15slides.pdf`](presentation_15slides.pdf) · [View in Canva](https://www.canva.com/d/7EGIxE4UZRPmLcZ)
+* **Extended Deep-Dive Presentation (36 slides, RU):** [`presentation.pdf`](presentation.pdf) · [View in Canva](https://www.canva.com/d/do9SJ9I9WAFJJeL)
 * **Compact Colab Presentation:** [`presentation_colab.ipynb`](presentation_colab.ipynb) · [Open in Google Colab](https://colab.research.google.com/github/Amina-07-web/metro-traffic-ml/blob/main/presentation_colab.ipynb)
 
 ---
@@ -85,19 +108,23 @@ The model captures weekday twin peaks (`7:00` and `16:00`), transitions smoothly
 
 ```text
 metro-traffic-ml/
-├── README.md                  # project overview (English)
-├── README.ru.md               # project overview (Russian)
-├── REPORT.md                  # detailed technical report
-├── project.ipynb              # full reproducible EDA, modeling & error analysis notebook
-├── presentation.pdf           # 36-slide visual presentation (Canva export)
-├── presentation_colab.ipynb   # lightweight presentation notebook for Google Colab
+├── README.md                      # project overview (English)
+├── README.ru.md                   # project overview (Russian)
+├── REPORT.md                      # detailed technical report
+├── project.ipynb                  # core reproducible EDA, modeling & error analysis notebook
+├── experiments_mit_upgrade.ipynb  # follow-up ablation study, Open-Meteo ERA5, bootstrap & quantile loss
+├── presentation_15slides.pdf      # concise 15-slide presentation (10 min, Canva export)
+├── presentation.pdf               # extended 36-slide deep-dive presentation (Canva export)
+├── presentation_colab.ipynb       # lightweight presentation notebook for Google Colab
 ├── data/
-│   └── Metro_Interstate_Traffic_Volume.csv.gz
-├── figures/                   # generated publication-ready charts (15 PNGs)
+│   ├── Metro_Interstate_Traffic_Volume.csv.gz   # UCI ID 492 (CC BY 4.0)
+│   └── msp_weather_openmeteo.csv.gz             # Open-Meteo ERA5 MSP airport archive (CC BY 4.0)
+├── figures/                       # generated publication-ready charts (17 PNGs)
 ├── results/
-│   └── metrics.json           # serialized CV, test, regularization & importance metrics
-├── requirements.txt           # Python dependencies
-└── LICENSE                    # MIT license for code
+│   ├── metrics.json               # core notebook metrics
+│   └── mit_experiments.json       # follow-up ablation & bootstrap results
+├── requirements.txt               # Python dependencies
+└── LICENSE                        # MIT license for code
 ```
 
 ## Quick Start
